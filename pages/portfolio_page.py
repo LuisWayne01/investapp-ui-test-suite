@@ -45,10 +45,23 @@ class PortfolioPage(BasePage):
         self.mensagens_dialogo = []
         page.on("dialog", self._aceitar_dialogo)
 
+        # Enquanto GET /api/investments não responde, a tabela mostra
+        # "Nenhum ativo cadastrado..." mesmo com a carteira cheia.
+        self._lista_carregada = False
+        page.on("response", self._registrar_resposta)
+
+    def _registrar_resposta(self, resposta):
+        if resposta.request.method == "GET" and "/api/investments" in resposta.url:
+            self._lista_carregada = True
+
     # ================= Integrante 3 — Cadastro de aportes =================
-    def aguardar_carregamento(self):
+    def aguardar_carregamento(self, timeout_ms: int = 30000):
         """Espera a aba Carteira aparecer e a lista de investimentos chegar da API."""
         self.secao_carteira.wait_for(state="visible")
+        esperado = 0
+        while not self._lista_carregada and esperado < timeout_ms:
+            self.page.wait_for_timeout(250)
+            esperado += 250
         self.linhas_tabela_carteira.first.wait_for(state="visible")
         self.page.wait_for_load_state("networkidle")
 
@@ -102,8 +115,16 @@ class PortfolioPage(BasePage):
         return linha.locator("[data-testid^='btn-delete-asset-']")
 
     def excluir_linha(self, linha: Locator):
-        """Clica em Excluir na linha informada (usado também na limpeza dos testes)."""
-        self.obter_botao_excluir(linha).click()
+        """Clica em Excluir na linha informada (usado também na limpeza dos testes).
+
+        Espera a API confirmar o DELETE: sem isso, o teste terminava e fechava o
+        navegador antes da exclusão, e os aportes se acumulavam na carteira.
+        """
+        with self.page.expect_response(
+            lambda r: r.request.method == "DELETE" and "/api/investments/" in r.url,
+            timeout=30000,
+        ):
+            self.obter_botao_excluir(linha).click()
 
     # ================= Integrante 4 — Exclusão e métricas =================
     def _aceitar_dialogo(self, dialog):
