@@ -17,7 +17,7 @@ Laboratório 4 — Testes Automatizados de Interface Web.
 | 6 — Bernardo Clinton | `tax_optimizer_page.py` | `test_tax_optimizer_ui.py` | Otimizador Fiscal (US04) |
 | 7 — Caique Augusto | — (usa `portfolio_page.py`) | `test_portfolio_ddt_ui.py` + `tests/data/dados_investimentos_ui.csv` | Data-Driven Testing via CSV |
 | 8 — João Eduardo | `exceptions_a11y_page.py` | `test_exceptions_and_a11y_ui.py` | Caminhos negativos e acessibilidade |
-| 9 — Ana Júlia | — (usa os Page Objects existentes) | `test_navegacao_ui.py` *(em andamento)* | Navegação entre abas, logout e `DEFEITOS_ENCONTRADOS.md` |
+| 9 — Ana Júlia | — (usa os Page Objects existentes) | `test_navegacao_ui.py` | Navegação entre abas, logout e `DEFEITOS_ENCONTRADOS.md` |
 
 ## Regra de ouro (critério de avaliação 10.2)
 
