@@ -7,7 +7,8 @@ from pages.tax_optimizer_page import TaxOptimizerPage
 
 def test_simulacao_resgate_melhor_opcao(
     logged_page: Page,
-    navbar: NavbarComponent
+    navbar: NavbarComponent,
+    carteira_com_aportes
 ):
     """Valida a recomendação de menor imposto no resgate."""
 

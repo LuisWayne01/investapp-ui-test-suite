@@ -139,7 +139,8 @@ def test_exclusao_trata_alerta_de_confirmacao(
 
 
 def test_patrimonio_total_recalcula_apos_exclusao(
-    logged_page: Page, navbar: NavbarComponent, portfolio_page: PortfolioPage
+    logged_page: Page, navbar: NavbarComponent, portfolio_page: PortfolioPage,
+    carteira_com_aportes
 ):
     """Após excluir um item, o card PATRIMÔNIO ATUAL deve ser igual à soma da coluna Valor Atual."""
     navbar.navegar_para_carteira()

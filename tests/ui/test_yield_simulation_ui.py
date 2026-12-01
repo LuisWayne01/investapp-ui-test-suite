@@ -17,7 +17,7 @@ def test_simulador_exibe_campos_iniciais(
 @pytest.mark.parametrize("meses", ["1", "12", "60"])
 def test_calculo_renderiza_tabela_mensal(
     logged_page: Page, navbar: NavbarComponent,
-    yield_page: YieldSimulatorPage, meses: str
+    yield_page: YieldSimulatorPage, meses: str, carteira_com_aportes
 ):
     navbar.navegar_para_simulador()
     yield_page.simular_para_meses(meses)
@@ -27,7 +27,7 @@ def test_calculo_renderiza_tabela_mensal(
 
 def test_tabela_consolidada_por_tipo_de_ativo(
     logged_page: Page, navbar: NavbarComponent,
-    yield_page: YieldSimulatorPage
+    yield_page: YieldSimulatorPage, carteira_com_aportes
 ):
     navbar.navegar_para_simulador()
     yield_page.simular_para_meses("12")

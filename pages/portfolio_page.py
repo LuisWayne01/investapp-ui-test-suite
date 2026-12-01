@@ -47,17 +47,33 @@ class PortfolioPage(BasePage):
 
         # Enquanto GET /api/investments não responde, a tabela mostra
         # "Nenhum ativo cadastrado..." mesmo com a carteira cheia.
+        # A lista é buscada de novo a cada vez que a aba Carteira é aberta.
         self._lista_carregada = False
-        page.on("response", self._registrar_resposta)
+        self._buscas_pendentes = 0
+        page.on("request", self._registrar_busca)
+        page.on("requestfinished", self._registrar_fim_da_busca)
+        page.on("requestfailed", self._registrar_fim_da_busca)
 
-    def _registrar_resposta(self, resposta):
-        if resposta.request.method == "GET" and "/api/investments" in resposta.url:
-            self._lista_carregada = True
+    @staticmethod
+    def _e_busca_da_lista(request) -> bool:
+        return request.method == "GET" and request.url.split("?")[0].endswith("/api/investments")
+
+    def _registrar_busca(self, request):
+        if self._e_busca_da_lista(request):
+            self._buscas_pendentes += 1
+            self._lista_carregada = False
+
+    def _registrar_fim_da_busca(self, request):
+        if self._e_busca_da_lista(request):
+            self._buscas_pendentes = max(0, self._buscas_pendentes - 1)
+            if self._buscas_pendentes == 0:
+                self._lista_carregada = True
 
     # ================= Integrante 3 — Cadastro de aportes =================
     def aguardar_carregamento(self, timeout_ms: int = 30000):
         """Espera a aba Carteira aparecer e a lista de investimentos chegar da API."""
         self.secao_carteira.wait_for(state="visible")
+        self.page.wait_for_timeout(300)  # dá tempo de a aba disparar a nova busca
         esperado = 0
         while not self._lista_carregada and esperado < timeout_ms:
             self.page.wait_for_timeout(250)

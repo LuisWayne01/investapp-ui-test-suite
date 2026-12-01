@@ -1,4 +1,5 @@
 import os
+import random
 
 import pytest
 from playwright.sync_api import Page, expect
@@ -54,6 +55,33 @@ def logged_page(page: Page, base_url: str, navbar: NavbarComponent, login_modal:
         pytest.fail("Login não concluído em 30 s (API lenta ou fora do ar).", pytrace=False)
 
     return page
+
+
+@pytest.fixture
+def carteira_com_aportes(logged_page: Page, navbar: NavbarComponent, portfolio_page: PortfolioPage):
+    """Garante aportes na carteira (Simulador, Otimizador e Patrimônio dependem deles).
+
+    Cria dois aportes com prazo único e os exclui ao final do teste, para a
+    carteira compartilhada não acumular dados.
+    """
+    dias_inv = str(random.randint(1000, 1999))
+    dias_plan = str(int(dias_inv) + 365)
+    aportes = [("CDB", "10", "100.00"), ("Poupança", "20", "50.00")]
+
+    navbar.navegar_para_carteira()
+    portfolio_page.aguardar_carregamento()
+    for ativo, quantidade, preco in aportes:
+        portfolio_page.cadastrar_aporte(ativo, quantidade, preco, dias_inv, dias_plan)
+        expect(portfolio_page.obter_linha_por_ativo_e_prazo(ativo, dias_inv, dias_plan)).to_be_visible(
+            timeout=15000)
+
+    yield aportes
+
+    navbar.navegar_para_carteira()
+    portfolio_page.aguardar_carregamento()
+    for ativo, _, _ in aportes:
+        portfolio_page.excluir_todas_as_linhas(
+            portfolio_page.obter_linhas_por_ativo_e_prazo(ativo, dias_inv, dias_plan))
 
 
 @pytest.fixture
